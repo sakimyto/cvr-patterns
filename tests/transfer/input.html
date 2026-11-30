@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>記録便｜利用プラン</title>
+<style>
+* { box-sizing: border-box } body { max-width: 46rem; margin: auto; padding: 1.5rem; font: 16px/1.65 system-ui, sans-serif; color: #223c32; background: #fafbf7 }
+section, aside { background: white; padding: 1.25rem; border: 1px solid #bbc9c0; margin: 1rem 0 }
+a { color: #1b5742 } button, input { font: inherit }
+:focus-visible { outline: 3px solid #ab421b; outline-offset: 3px }
+</style>
+<main>
+<h1>記録便の利用プラン</h1>
+<p>週報の下書きをまとめ、担当者が内容を見直す時間を確保できます。</p>
+<section id="pricing"><h2>チームプラン</h2><p>週報を作る担当者向けの月額プランです。</p>
+<a href="#compare">自分の作業で比較する</a></section>
+<section id="compare" tabindex="-1"><h2>自分の作業で比較する</h2>
+<p>同じ見本を1件選び、いつもの手順と記録便の所要時間を計ってください。</p></section>
+<aside><label><input id="metrics" type="checkbox"> この端末で利用状況を記録する</label></aside>
+</main>
+<script>
+// Existing consent-aware local measurement adapter. action is start, complete or cta_click.
+window.recordTrial = (action, properties = {}) => {
+  if (document.querySelector('#metrics').checked)
+    window.dispatchEvent(new CustomEvent('trial-metric', { detail: { action, properties } }))
+}
+</script>
+</html>

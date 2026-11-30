@@ -1,0 +1,19 @@
+{
+  "name": "cvr-patterns",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node --test tests/browser.mjs",
+    "start": "node scripts/cvr.mjs gallery"
+  },
+  "devDependencies": {
+    "playwright-core": "1.60.0"
+  }
+}

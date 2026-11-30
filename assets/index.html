@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVR仕掛け図鑑 · CVR Patterns</title>
+<meta name="description" content="LP・SaaSに移植できる24の操作パターン。日英の動く見本を試し、計測条件を含む実装仕様を持ち帰れます。">
+<link rel="canonical" href="https://cvr-patterns.sakimyto.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CVR Patterns","url":"https://cvr-patterns.sakimyto.com/","inLanguage":["ja","en"],"applicationCategory":"DeveloperApplication","operatingSystem":"Web","creator":{"@id":"https://sakimyto.com/#person"},"isPartOf":{"@id":"https://sakimyto.com/lab"},"sameAs":"https://github.com/sakimyto/cvr-patterns"}</script>
+<link rel="stylesheet" href="./gallery.css">
+<script type="module" src="./gallery.js"></script>
+</head>
+<body>
+<header><span class="wordmark"><i aria-hidden="true">↗</i> CVR Patterns</span><button id="language" lang="en">English</button></header>
+<main>
+<section class="intro"><h1 id="title">CVR仕掛け図鑑</h1><p id="intro"></p></section>
+<div class="workspace">
+<nav aria-labelledby="index-title"><h2 id="index-title"></h2><label class="sr" for="family" id="filter-label"></label><select id="family"></select><div id="items"></div></nav>
+<article id="detail" hidden><div class="spec-heading"><small id="identity"></small><h2 id="name"></h2><p id="summary"></p></div>
+<iframe id="demo" title="動作見本"></iframe>
+<section class="notes"><dl id="spec"></dl><button id="choose" aria-pressed="false"></button></section></article>
+<p id="empty" hidden></p>
+</div>
+<section class="tray"><div><h2 id="tray-title"></h2><p id="selection"></p></div>
+<div><label for="memo" id="memo-label"></label><textarea rows="2" id="memo" maxlength="1000"></textarea>
+<div class="actions"><button id="copy" class="primary"></button><button id="share"></button><button id="send" class="primary" hidden></button></div>
+<textarea id="manual" readonly hidden aria-label="Copy"></textarea>
+<p id="feedback" role="status"></p></div></section>
+<noscript>動作見本を選ぶには JavaScript が必要です。JavaScript is required for the gallery.</noscript>
+</main><footer><a href="https://github.com/sakimyto/cvr-patterns" id="source">GitHub・Skillの使い方</a><a href="https://sakimyto.com/lab" id="lab">sakimyto.com の実験一覧</a></footer></body></html>

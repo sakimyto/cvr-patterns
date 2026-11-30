@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import test from 'node:test'
+import { patterns, staticFiles } from '../scripts/catalog.mjs'
+import { startSession } from '../scripts/session.mjs'
+
+const cli = fileURLToPath(new URL('../scripts/cvr.mjs', import.meta.url))
+function run(...args) {
+  return spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' })
+}
+
+test('starter pack contains the planned 24 bilingual entries in three groups of eight', () => {
+  const ids = Array.from({length: 24}, (_, index) => String(index + 1).padStart(3, '0'))
+  assert.deepEqual(patterns.map(p => p.id), ids)
+  for (const [index, p] of patterns.entries()) {
+    assert.equal(p.family, ['value', 'fit', 'return'][Math.floor(index / 8)])
+    for (const key of ['name', 'summary', 'problem', 'request', 'flow', 'measure', 'reconsider', 'guard']) {
+      for (const lang of ['ja', 'en']) assert.ok(p[lang][key]?.trim(), p.id + ' ' + lang + ' ' + key)
+      assert.notEqual(p.ja[key], p.en[key])
+    }
+  }
+})
+
+test('every catalog ID has the same working reference in the CLI and localized API', () => {
+  const files = staticFiles()
+  const { patterns: entries } = JSON.parse(files.get('/api/v1/catalog.json'))
+  const ids = entries.map(p => p.id)
+  assert.equal(new Set(ids).size, entries.length)
+  for (const lang of ['ja', 'en']) {
+    const rows = files.get('/api/v1/' + lang + '/catalog.tsv').trimEnd().split('\n').slice(1)
+    assert.deepEqual(rows.map(row => row.split('\t')[0]), ids)
+    for (const pattern of entries) {
+      assert.match(pattern.id, /^\d{3}$/)
+      const spec = files.get(`/api/v1/${lang}/p/${pattern.id}.txt`)
+      for (const key of ['name', 'flow', 'measure', 'reconsider', 'guard']) assert.ok(spec.includes(pattern[lang][key]))
+      assert.ok(spec.includes(files.get(`/api/v1/${lang}/demo/${pattern.id}.html`).trimEnd()))
+      const result = run('get', pattern.id, '--lang', lang)
+      assert.equal(result.status, 0)
+      assert.equal(result.stdout, spec)
+    }
+  }
+})
+
+test('CLI lists, searches, preserves selection order and rejects unavailable IDs', () => {
+  assert.match(run('info').stdout, /starter/)
+  assert.match(run('search', '試運転', '--lang', 'ja').stdout, /020/)
+  const list = run('list', '--ids', '009,020').stdout.trim().split('\n')
+  assert.deepEqual(list.map(line => line.slice(0, 3)), ['009', '020'])
+  assert.deepEqual([...run('prompt', '--ids', '020,001,020').stdout.matchAll(/^# (\d{3})/gm)].map(m => m[1]), ['020', '001'])
+  for (const args of [['pick', '--ids', '999'], ['get', '1'], ['list', '--lang', 'xx'], ['list', '--pack', 'unknown']]) {
+    const result = run(...args)
+    assert.notEqual(result.status, 0)
+    assert.equal(result.stdout, '')
+  }
+})
+
+test('picker accepts a nonempty subset once and keeps the memo intact', async t => {
+  const results = []
+  const session = await startSession({ picker: true, lang: 'ja', ids: ['009', '020'], onSelection: data => results.push(data) })
+  t.after(session.close)
+  const { origin, hash } = session.url
+  const headers = { Origin: origin, Authorization: 'Bearer ' + new URLSearchParams(hash.slice(1)).get('pick'), 'Content-Type': 'application/json' }
+  const submit = (ids, note = '') => fetch(origin + '/selection', { method: 'POST', headers, body: JSON.stringify({ ids, lang: 'ja', note }) })
+  for (const invalid of [[], ['001'], ['009', '009']]) assert.equal((await submit(invalid)).status, 400)
+  assert.deepEqual(results, [])
+  const note = '初回ガイドで試す'
+  assert.equal((await submit(['020'], note)).status, 200)
+  assert.equal((await submit(['009'])).status, 409)
+  assert.deepEqual(results, [{ ids: ['020'], lang: 'ja', note }])
+})
+
+test('gallery mode serves every localized resource and does not offer selection delivery', async t => {
+  const session = await startSession({ picker: false, ids: patterns.map(p => p.id), lang: 'en' })
+  t.after(session.close)
+  assert.equal(session.url.hash, '')
+  for (const [path, content] of staticFiles()) {
+    const response = await fetch(new URL(path, session.url))
+    assert.equal(response.status, 200)
+    assert.equal(await response.text(), content)
+  }
+  assert.equal((await fetch(new URL('/selection', session.url), { method: 'POST' })).status, 404)
+})
+
+test('the documented skill bundle operates from another project without build or dependencies', async t => {
+  const { cp, mkdir, mkdtemp, readFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const root = await mkdtemp(join(tmpdir(), 'cvr-skill-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const bundle = join(root, 'skills', 'cvr-patterns')
+  await mkdir(bundle, { recursive: true })
+  for (const entry of ['SKILL.md', 'scripts', 'assets']) {
+    await cp(new URL('../' + entry, import.meta.url), join(bundle, entry), { recursive: true })
+  }
+  const instructions = await readFile(join(bundle, 'SKILL.md'), 'utf8')
+  assert.match(instructions, /^---\nname: cvr-patterns\ndescription: .+\n---/m)
+  const output = spawnSync(process.execPath, [join(bundle, 'scripts', 'cvr.mjs'), 'get', '009', '--lang', 'en'], { cwd: root, encoding: 'utf8' })
+  assert.equal(output.status, 0)
+  assert.equal(output.stdout, staticFiles().get('/api/v1/en/p/009.txt'))
+})
