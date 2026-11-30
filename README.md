@@ -53,3 +53,5 @@ CVR_CHROME_PATH="/path/to/chrome" bun run test:browser
 ```
 
 `playwright-core install chromium` で既定のChromiumを準備している場合は、環境変数を省略できます。ブラウザ検証は日英の操作、診断8通り、チェックリスト8状態、試算の全41入力、キーボード・狭幅画面、実際のCLIへの引き渡しを確認します。
+
+同じ架空の料金ページへ001を移植した比較では、通常指示が6/8、Skill付きが8/8でした。差は計測の重複と記録内容でした。[比較条件と実測結果](tests/transfer/protocol.md)
