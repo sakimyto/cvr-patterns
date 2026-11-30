@@ -32,3 +32,8 @@ dd { margin: .12rem 0; }
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 [hidden] { display: none !important; }
 @media (max-width: 680px) { .workspace, .tray { grid-template-columns: minmax(0, 1fr); } .intro { padding-top: 2rem; } .tray { gap: .8rem; } }
+
+#items { max-height: 34rem; overflow-y: auto; }
+footer { width: min(1152px, 92%); margin: 0 auto 2rem; padding-top: 1rem; border-top: 1px solid #b3c0b5; display: flex; flex-wrap: wrap; gap: 1.25rem; }
+footer a { color: #24573f; }
+@media (max-width: 680px) { #items { max-height: 11rem; } }

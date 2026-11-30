@@ -1,6 +1,8 @@
 const $ = id => document.getElementById(id)
 const params = new URL(location.href).searchParams
-const pickKey = new URLSearchParams(location.hash.slice(1)).get('pick')
+const pickKey = location.protocol === 'http:' && location.hostname === '127.0.0.1'
+  ? new URLSearchParams(location.hash.slice(1)).get('pick')
+  : null
 let lang = params.get('lang') === 'en' ? 'en' : 'ja'
 const t = (ja, en) => lang === 'ja' ? ja : en
 const familyNames = () => ({
@@ -74,6 +76,7 @@ function labels() {
   const labels = {
     title: t('CVR仕掛け図鑑', 'CVR Patterns'), language: t('English', '日本語'),
     intro: t('LPやSaaSでユーザーが迷う場面から選び、動く見本と移植仕様を持ち帰れます。', 'Find an interaction for a sticking point in your product. Try it, then take its implementation brief.'),
+    source: t('GitHub・Skillの使い方', 'GitHub and Skill instructions'), lab: t('sakimyto.com の実験一覧', 'Experiments on sakimyto.com'),
     'index-title': t('仕掛けを探す', 'Browse patterns'), 'filter-label': t('課題の分類', 'Problem family'),
     'tray-title': t('選んだ仕掛け', 'Selected patterns'), 'memo-label': t('移植先へのメモ（任意）', 'Note for implementation (optional)'),
     copy: t('移植プロンプトをコピー', 'Copy implementation prompt'), share: t('候補リンクをコピー', 'Copy shortlist link'),

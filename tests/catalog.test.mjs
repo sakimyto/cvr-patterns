@@ -10,6 +10,18 @@ function run(...args) {
   return spawnSync(process.execPath, [cli, ...args], { encoding: 'utf8' })
 }
 
+test('starter pack contains the planned 24 bilingual entries in three groups of eight', () => {
+  const ids = Array.from({length: 24}, (_, index) => String(index + 1).padStart(3, '0'))
+  assert.deepEqual(patterns.map(p => p.id), ids)
+  for (const [index, p] of patterns.entries()) {
+    assert.equal(p.family, ['value', 'fit', 'return'][Math.floor(index / 8)])
+    for (const key of ['name', 'summary', 'problem', 'request', 'flow', 'measure', 'reconsider', 'guard']) {
+      for (const lang of ['ja', 'en']) assert.ok(p[lang][key]?.trim(), p.id + ' ' + lang + ' ' + key)
+      assert.notEqual(p.ja[key], p.en[key])
+    }
+  }
+})
+
 test('every catalog ID has the same working reference in the CLI and localized API', () => {
   const files = staticFiles()
   const { patterns: entries } = JSON.parse(files.get('/api/v1/catalog.json'))

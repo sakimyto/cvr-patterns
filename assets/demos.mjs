@@ -1,3 +1,9 @@
+import { valueDemos } from './pack/value-demos.mjs'
+import { fitDemos } from './pack/fit-demos.mjs'
+import { returnDemos } from './pack/return-demos.mjs'
+
+const extraDemos = { ...valueDemos, ...fitDemos, ...returnDemos }
+
 // These functions run inside the exported, standalone HTML documents.
 function calculator({ find, event, t }) {
   const amount = find('amount')
@@ -121,7 +127,21 @@ function mount(id, lang, setup) {
     find('guide').hidden = false
     find('guide').focus()
   }
-  setup({ find, event, t })
+  function clear() {
+    find('result').hidden = true
+    find('guide').hidden = true
+  }
+  function show(message) {
+    find('answer').textContent = message
+    find('result').hidden = false
+    find('guide').hidden = true
+  }
+  function finish(message) {
+    event('start')
+    show(message)
+    event('complete')
+  }
+  setup({ find, event, t, clear, show, finish })
 }
 
 export function demo(pattern, lang, css) {
@@ -149,7 +169,8 @@ export function demo(pattern, lang, css) {
       <p class="hint">${t('自由な順番で確認できます。進捗はこの画面の間だけ保持します。', 'Check in any order. Progress lasts for this view.')}</p><div id="ready" hidden>
       ${follow(t('試運転の手順を見る', 'View the first-run guide'), t('見本データで1回実行し、期待した結果と実際の結果を確認役と照合します。', 'Run the sample once and compare expected and actual results with the reviewer.'))}</div>`]
   }
-  const [setup, body] = examples[pattern.id]
+  const extra = extraDemos[pattern.id]
+  const [setup, body] = extra ? [extra.run, extra.view(t)] : examples[pattern.id]
   return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${pattern[lang].name}</title><style>${css}</style><main>${body}</main>
 <script>(${mount.toString()})(${JSON.stringify(pattern.id)},${JSON.stringify(lang)},${setup.toString()})</script></html>\n`

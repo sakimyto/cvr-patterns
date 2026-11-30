@@ -1,5 +1,9 @@
+import { valuePatterns } from './pack/value.mjs'
+import { fitPatterns } from './pack/fit.mjs'
+import { returnPatterns } from './pack/return.mjs'
+
 // Each locale uses the same IDs, measurement contract and working demo.
-export const patterns = [
+const pilot = [
   {
     id: '001', family: 'value',
     ja: {
@@ -64,3 +68,5 @@ export const patterns = [
     }
   }
 ]
+
+export const patterns = [...pilot, ...valuePatterns, ...fitPatterns, ...returnPatterns].sort((a, b) => a.id.localeCompare(b.id))

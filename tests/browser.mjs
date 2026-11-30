@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { scenarios } from './pack-scenarios.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -171,3 +173,24 @@ test('pick CLI returns exactly the selected brief and memo from the browser, the
   assert.match(await page.locator('#feedback').innerText(), /CLI/)
   assert.equal(await page.getByRole('button').count(), 0)
 })
+
+for (const [id, exercise] of Object.entries(scenarios)) {
+  for (const lang of ['ja', 'en']) {
+    test(`${lang} ${id} completes its own interaction and opens a usable next step`, async t => {
+      const page = await demoPage(t,id,lang)
+      await exercise(page,lang)
+      const download = id === '023' ? page.waitForEvent('download') : null
+      await page.locator('#cta').press('Enter')
+      if (download) {
+        const file = await download
+        assert.equal(file.suggestedFilename(),'decision-card.txt')
+        assert.equal(await readFile(await file.path(),'utf8'),await page.locator('#card').innerText())
+        await file.delete()
+      }
+      assert.ok(await page.locator('#guide').isVisible())
+      assert.ok((await page.locator('#guide').innerText()).trim())
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      await assertEvents(page,id,['start','complete','cta_click'])
+    })
+  }
+}

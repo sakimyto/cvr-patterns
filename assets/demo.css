@@ -18,3 +18,13 @@ legend { font-weight: 650; }
 label.choice { display: block; padding: .55rem; margin: .35rem 0; border: 1px solid #c7d4c6; border-radius: .35rem; background: white; }
 label.choice:has(input:checked) { border-color: #245c49; }
 [hidden] { display: none !important; }
+select, textarea, input[type=number], input[type=text] { display: block; width: 100%; font: inherit; color: inherit; background: white; border: 1px solid #839887; border-radius: .35rem; padding: .5rem; margin: .25rem 0 .7rem; }
+textarea { resize: vertical; }
+table { width: 100%; border-collapse: collapse; margin: .6rem 0; }
+th, td { text-align: start; padding: .35rem; border-bottom: 1px solid #bdcbbd; }
+tr[data-active=true], button[aria-selected=true], button[aria-pressed=true] { background: #d9e8d7; color: #173f30; }
+pre, .card-text { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+#result { margin-top: .75rem; padding: .8rem; background: white; border-left: 3px solid #43755c; overflow-wrap: anywhere; }
+.scratch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; width: min(100%, 19rem); padding: .4rem; touch-action: none; user-select: none; }
+.scratch span { background: #587460; height: 1.9rem; border-radius: .25rem; }
+.scratch span.open { background: #d5e8cd; }
