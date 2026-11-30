@@ -1,0 +1,20 @@
+:root { color-scheme: light; font: 16px/1.55 'Inter', system-ui, sans-serif; color: #233d34; background: #f4f6ef; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(1rem, 4vw, 2rem); }
+h1, p { margin: 0 0 .75rem; }
+h1 { font-size: 1.12rem; }
+button, input { font: inherit; accent-color: #215c49; }
+button, summary, label { cursor: pointer; }
+button { border: 1px solid #426452; border-radius: .45rem; color: #214b3d; background: white; padding: .55rem .85rem; min-height: 44px; margin: .15rem .35rem .15rem 0; }
+button.primary { background: #245c49; color: white; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #b65620; outline-offset: 3px; }
+input[type=range], progress { display: block; width: 100%; margin: .65rem 0; }
+strong.value { display: block; font: 550 clamp(2.4rem, 9vw, 4.8rem)/1.1 Georgia, serif; font-variant-numeric: tabular-nums; margin-bottom: .4rem; }
+small, .hint { color: #4a5e51; }
+details, fieldset { margin: .8rem 0; }
+fieldset { padding: 0; border: 0; }
+legend { font-weight: 650; }
+label.choice { display: block; padding: .55rem; margin: .35rem 0; border: 1px solid #c7d4c6; border-radius: .35rem; background: white; }
+label.choice:has(input:checked) { border-color: #245c49; }
+[hidden] { display: none !important; }
