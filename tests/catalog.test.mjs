@@ -99,3 +99,23 @@ test('the documented skill bundle operates from another project without build or
   assert.equal(output.status, 0)
   assert.equal(output.stdout, staticFiles().get('/api/v1/en/p/009.txt'))
 })
+
+test('static output publishes robots.txt, sitemap.xml, and synchronized llms.txt covering all 24 patterns', () => {
+  const files = staticFiles()
+  const robots = files.get('/robots.txt')
+  assert.match(robots, /User-agent: \*\nAllow: \//)
+  assert.match(robots, /Sitemap: https:\/\/cvr-patterns\.sakimyto\.com\/sitemap\.xml/)
+  const sitemap = files.get('/sitemap.xml')
+  assert.match(sitemap, /<loc>https:\/\/cvr-patterns\.sakimyto\.com\/<\/loc>/)
+  const llms = files.get('/llms.txt')
+  assert.equal(llms, files.get('/.well-known/llms.txt'))
+  assert.ok(llms.includes('https://cvr-patterns.sakimyto.com/api/v1/catalog.json'))
+  assert.ok(llms.includes('https://sakimyto.com/lab/cvr-patterns'))
+  for (const p of patterns) {
+    assert.ok(llms.includes(`/api/v1/en/p/${p.id}.txt`), `missing en spec ${p.id}`)
+    assert.ok(llms.includes(`/api/v1/ja/p/${p.id}.txt`), `missing ja spec ${p.id}`)
+  }
+  const html = files.get('/index.html')
+  assert.ok(html.includes('href="/llms.txt"'))
+  assert.ok(html.includes('property="og:url" content="https://cvr-patterns.sakimyto.com/"'))
+})
