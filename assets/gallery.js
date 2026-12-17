@@ -160,3 +160,14 @@ try {
 } catch {
   $('intro').textContent = t('カタログを読み込めませんでした。ページを再読み込みしてください。', 'Could not load the catalog. Reload the page.')
 }
+if (location.protocol === 'https:' && location.hostname === 'cvr-patterns.sakimyto.com') {
+  const gaId = 'G-S4896C0F2J'
+  window.dataLayer = window.dataLayer || []
+  function gtag() { window.dataLayer.push(arguments) }
+  gtag('js', new Date())
+  gtag('config', gaId)
+  const s = document.createElement('script')
+  s.async = true
+  s.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`
+  document.head.append(s)
+}

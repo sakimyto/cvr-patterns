@@ -118,4 +118,7 @@ test('static output publishes robots.txt, sitemap.xml, and synchronized llms.txt
   const html = files.get('/index.html')
   assert.ok(html.includes('href="/llms.txt"'))
   assert.ok(html.includes('property="og:url" content="https://cvr-patterns.sakimyto.com/"'))
+  const js = files.get('/gallery.js')
+  assert.ok(js.includes("location.hostname === 'cvr-patterns.sakimyto.com'"))
+  assert.ok(js.includes("G-S4896C0F2J"))
 })
