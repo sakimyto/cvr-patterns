@@ -92,6 +92,56 @@ function llmsTxt() {
   return lines.join('\n')
 }
 
+export function headersFile() {
+  const galleryCsp = [
+    "default-src 'self'",
+    "script-src 'self' https://www.googletagmanager.com",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+    "font-src 'self'",
+    "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://stats.g.doubleclick.net https://www.google.com/g/collect",
+    "frame-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join('; ')
+  const demoCsp = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    "connect-src 'none'",
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join('; ')
+  const demoRule = (lang) => [
+    `/api/v1/${lang}/demo/*`,
+    '  ! X-Frame-Options',
+    '  X-Frame-Options: SAMEORIGIN',
+    '  ! Content-Security-Policy',
+    `  Content-Security-Policy: ${demoCsp}`,
+  ]
+  return [
+    '/*',
+    '  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload',
+    '  X-Content-Type-Options: nosniff',
+    '  X-Frame-Options: DENY',
+    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), bluetooth=(), display-capture=(), serial=(), hid=()',
+    `  Content-Security-Policy: ${galleryCsp}`,
+    '',
+    ...demoRule('ja'),
+    '',
+    ...demoRule('en'),
+    '',
+  ].join('\n')
+}
+
 export function staticFiles() {
   const llms = llmsTxt()
   const files = new Map([
