@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { staticFiles } from './catalog.mjs'
+import { headersFile, staticFiles } from './catalog.mjs'
 
 const files = staticFiles()
 for (const [route, content] of files) {
@@ -9,4 +9,5 @@ for (const [route, content] of files) {
   await mkdir(dirname(path), { recursive: true })
   await writeFile(path, content)
 }
-console.log(`dist/ · ${files.size} files`)
+await writeFile(fileURLToPath(new URL('../dist/_headers', import.meta.url)), headersFile())
+console.log(`dist/ · ${files.size + 1} files`)

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { patterns, staticFiles } from '../scripts/catalog.mjs'
+import { headersFile, patterns, staticFiles } from '../scripts/catalog.mjs'
 import { startSession } from '../scripts/session.mjs'
 
 const cli = fileURLToPath(new URL('../scripts/cvr.mjs', import.meta.url))
@@ -121,4 +121,48 @@ test('static output publishes robots.txt, sitemap.xml, and synchronized llms.txt
   const js = files.get('/gallery.js')
   assert.ok(js.includes("location.hostname === 'cvr-patterns.sakimyto.com'"))
   assert.ok(js.includes("G-S4896C0F2J"))
+})
+
+test('Cloudflare _headers hardens gallery responses while allowing same-origin demo iframes', () => {
+  const text = headersFile()
+  for (const line of text.split('\n')) {
+    assert.ok(line.length < 2000, 'header line exceeds Cloudflare 2000-char limit')
+  }
+  const parseBlocks = (raw) => {
+    const blocks = new Map()
+    let current = null
+    for (const line of raw.split('\n')) {
+      if (!line.trim()) continue
+      if (!line.startsWith(' ')) {
+        current = line.trim()
+        blocks.set(current, [])
+      } else if (current) {
+        blocks.get(current).push(line.trim())
+      }
+    }
+    return blocks
+  }
+  const blocks = parseBlocks(text)
+  const root = blocks.get('/*')
+  assert.ok(root, 'missing /* rule')
+  assert.ok(root.includes('X-Content-Type-Options: nosniff'))
+  assert.ok(root.includes('X-Frame-Options: DENY'))
+  assert.ok(root.includes('Referrer-Policy: strict-origin-when-cross-origin'))
+  assert.ok(root.some((l) => l.startsWith('Strict-Transport-Security: max-age=31536000')))
+  assert.ok(root.some((l) => l.startsWith('Permissions-Policy: camera=(), microphone=(), geolocation=()')))
+  const rootCsp = root.find((l) => l.startsWith('Content-Security-Policy: '))
+  assert.ok(rootCsp)
+  assert.ok(rootCsp.includes("script-src 'self' https://www.googletagmanager.com"))
+  assert.ok(!rootCsp.includes("'unsafe-eval'"))
+  assert.ok(rootCsp.includes("frame-src 'self'"))
+  assert.ok(rootCsp.includes("frame-ancestors 'none'"))
+  for (const lang of ['ja', 'en']) {
+    const demo = blocks.get(`/api/v1/${lang}/demo/*`)
+    assert.ok(demo, `missing ${lang} demo header rule`)
+    assert.ok(demo.includes('! X-Frame-Options'))
+    assert.ok(demo.includes('X-Frame-Options: SAMEORIGIN'))
+    assert.ok(demo.includes('! Content-Security-Policy'))
+    const demoCsp = demo.find((l) => l.startsWith('Content-Security-Policy: '))
+    assert.ok(demoCsp && demoCsp.includes("frame-ancestors 'self'") && demoCsp.includes("script-src 'self' 'unsafe-inline'"))
+  }
 })
