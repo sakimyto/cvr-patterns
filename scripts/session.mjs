@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto'
 import { extname } from 'node:path'
 import { staticFiles } from './catalog.mjs'
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.tsv': 'text/tab-separated-values', '.txt': 'text/plain' }
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.tsv': 'text/tab-separated-values', '.txt': 'text/plain', '.xml': 'application/xml' }
 
 // Serve only the generated gallery. A pick accepts one explicit selection in this session.
 export async function startSession({ picker, ids, lang, onSelection, onTimeout }) {

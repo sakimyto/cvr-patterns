@@ -24,9 +24,82 @@ export function prompt(ids, lang, note = '') {
   if (note) parts.push((lang === 'ja' ? '移植先へのメモ' : 'Implementation note') + '\n' + note)
   return parts.join('\n\n') + '\n'
 }
+const SITE_ORIGIN = 'https://cvr-patterns.sakimyto.com'
+
+function robotsTxt() {
+  return [
+    'User-agent: *',
+    'Allow: /',
+    'Content-Signal: ai-train=yes, search=yes, ai-input=yes',
+    '',
+    'User-agent: OAI-SearchBot',
+    'Allow: /',
+    '',
+    'User-agent: ChatGPT-User',
+    'Allow: /',
+    '',
+    'User-agent: Claude-SearchBot',
+    'Allow: /',
+    '',
+    'User-agent: Claude-User',
+    'Allow: /',
+    '',
+    'User-agent: Perplexity-User',
+    'Allow: /',
+    '',
+    `Sitemap: ${SITE_ORIGIN}/sitemap.xml`,
+    '',
+  ].join('\n')
+}
+
+function sitemapXml() {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    '  <url>',
+    `    <loc>${SITE_ORIGIN}/</loc>`,
+    '  </url>',
+    '</urlset>',
+    '',
+  ].join('\n')
+}
+
+function llmsTxt() {
+  const lines = [
+    '# CVR Patterns (CVR仕掛け図鑑)',
+    '',
+    '> 24 interactive conversion-rate UI patterns in Japanese and English, each paired with its problem statement, state transitions, measurement events, reconsideration triggers, safeguards, and standalone reference HTML.',
+    '',
+    '## Machine-Readable Catalog & Agent Skill',
+    `- [Full catalog JSON](${SITE_ORIGIN}/api/v1/catalog.json): All 24 bilingual pattern definitions`,
+    `- [Japanese catalog TSV](${SITE_ORIGIN}/api/v1/ja/catalog.tsv): Tab-separated index (Japanese)`,
+    `- [English catalog TSV](${SITE_ORIGIN}/api/v1/en/catalog.tsv): Tab-separated index (English)`,
+    `- [Sitemap](${SITE_ORIGIN}/sitemap.xml)`,
+    '- [GitHub repository & Agent Skill](https://github.com/sakimyto/cvr-patterns): Installable Agent Skill and CLI (`cvr.mjs`)',
+    '- [Lab record on sakimyto.com](https://sakimyto.com/lab/cvr-patterns): Background and author lab ledger',
+    '',
+    '## Patterns (English specs)',
+    ...patterns.map(
+      (p) => `- [${p.id} · ${p.en.name}](${SITE_ORIGIN}/api/v1/en/p/${p.id}.txt) (${p.family}): ${p.en.summary}`,
+    ),
+    '',
+    '## Patterns (Japanese specs)',
+    ...patterns.map(
+      (p) => `- [${p.id} · ${p.ja.name}](${SITE_ORIGIN}/api/v1/ja/p/${p.id}.txt) (${p.family}): ${p.ja.summary}`,
+    ),
+    '',
+  ]
+  return lines.join('\n')
+}
+
 export function staticFiles() {
+  const llms = llmsTxt()
   const files = new Map([
     ['/index.html', asset('index.html')], ['/gallery.css', asset('gallery.css')], ['/gallery.js', asset('gallery.js')],
+    ['/robots.txt', robotsTxt()],
+    ['/sitemap.xml', sitemapXml()],
+    ['/llms.txt', llms],
+    ['/.well-known/llms.txt', llms],
     ['/api/v1/catalog.json', JSON.stringify({ version: 1, pack: 'starter', patterns }, null, 2) + '\n']
   ])
   for (const lang of locales) {
